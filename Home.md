@@ -43,4 +43,6 @@ Next, we initialize a `Game` object, which is the main class that encapsulates a
 * `game_params` - the parameters used for the game, as described above
 * `time_limits` - time controls for the game, which are not used in the dev-kit, but will be enforced during the event
 
-Finally, the `Game.play` method is used to actually run the game. It accepts two boolean parameters, `log` and `log_p` (in that order). If `log` is set (i.e. `True`), the game will produce a log file in the `game_logs` folder with the name `game_<game ID>.plog`, so that you may [view the game](#using-the-dev-kit). If `log_p` is set, the game map is printed to the terminal after every move, so that you can track your agent as the game is running. If it is not set, the player scores are printed every 50 moves instead.
+Finally, the `Game.play` method is used to actually run the game. It accepts two boolean parameters, `log` and `log_p` (in that order). If `log` is set (i.e. `True`), the game will produce a log file in the `game_logs` folder with the name `game_<game ID>.plog`, so that you may [view the game](#using-the-dev-kit). If `log_p` is set, the game map is printed to the terminal after every move, so that you can track your agent as the game is running. If it is not set, the player scores are printed every 50 moves instead.  
+
+Please refer to [the basic tutorial](https://github.com/Lord-of-the-Galaxy/Pandora-Dev-Kit/wiki/Basic-Tutorial) for more information.
