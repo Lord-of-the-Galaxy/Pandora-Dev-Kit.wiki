@@ -3,7 +3,7 @@
 This is the dev-kit for [Pioneering Pandora](http://pandora.pravega.org/).
 Please file bug reports either by using the [contact form](http://pandora.pravega.org/contact),
 or by [submitting an issue](https://github.com/Lord-of-the-Galaxy/Pandora-Dev-Kit/issues/new).
-## Downloading and Installing
+# Downloading and Installing
 
 Download `pandora-dev-kit.zip` from the latest [release](https://github.com/Lord-of-the-Galaxy/Pandora-Dev-Kit/releases)
 and extract.  
@@ -14,7 +14,7 @@ It is recommended you create a separate venv for testing your bots by using `pyt
 Activate the venv (`venv\Scripts\activate` on Windows) and install all prerequisites by running
 `pip install -r requirements.txt`.
 
-## Using the Dev-Kit
+# Using the Dev-Kit
 
 The dev-kit comes with a few sample games (in `game_logs`).
 To view these, and any games you run, first run the command `python server.py`
@@ -22,7 +22,7 @@ and then open [localhost:8000](http://127.0.0.1:8000/) to see a list of all avai
 To run your own games, run `python main.py`.
 You can then view the game (assuming it has been logged) by following the previous instructions.
 
-## Advanced Usage
+# Advanced Usage
 
 To make full use of the dev-kit, it is necessary to understand `main.py`. We shall focus on the lines that matter the most:
 
