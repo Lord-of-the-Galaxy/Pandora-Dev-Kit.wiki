@@ -1,4 +1,4 @@
-Over the course of this tutorial, you will learn about the basic features of the API and understand the simple mining agent supplied with the dev-kit (v1.0). You will need to have [downloaded and installed the dev-kit](https://github.com/Lord-of-the-Galaxy/Pandora-Dev-Kit/wiki#downloading-and-installing), and [verified that it works properly](https://github.com/Lord-of-the-Galaxy/Pandora-Dev-Kit/wiki#using-the-dev-kit).  
+Over the course of this tutorial, you will learn about the basic features of the API and understand the simple mining agent supplied with the dev-kit (v1.1). You will need to have [downloaded and installed the dev-kit](https://github.com/Lord-of-the-Galaxy/Pandora-Dev-Kit/wiki#downloading-and-installing), and [verified that it works properly](https://github.com/Lord-of-the-Galaxy/Pandora-Dev-Kit/wiki#using-the-dev-kit).  
 
 # Basic Structure of the Code
 
