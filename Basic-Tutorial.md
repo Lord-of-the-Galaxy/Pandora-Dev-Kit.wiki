@@ -75,4 +75,49 @@ The `Action` class is what will be used to specify an action for the entities th
 
 The next line gets the player's inventory, after which we have basic direction determination logic to ensure the miners move towards the center to find resources and back to the base to deposit them. We then fetch the list of player-owned miners, and find the first one (if it exists). If the player owns no miners, we simply do nothing on the turn.  
 
-Once we have a miner, we determine if it needs to mine or deposit resources. Accordingly, we either mine resources (with `Action.mine`), deposit resources (with `Action.cargo`) or move in the required direction (with `Action.move`). We hope that this section of the code is mostly self-explanatory.
+Once we have a miner, we determine if it needs to mine or deposit resources. Accordingly, we either mine resources (with `Action.mine`), deposit resources (with `Action.cargo`) or move in the required direction (with `Action.move`). We hope that this section of the code is mostly self-explanatory.  
+
+# The Basic Agent
+
+Now we are ready to go over the basic agent supplied with the dev-kit. We shall first briefly go over the path-finding system used before diving into the main agent code.  
+
+## Path-Finding
+
+Fast and effective path-finding is critical to success in this game, as it involves moving a large number of agents around, preferably without wasting too many moves. To achieve, we shall be using an algorithm called [**Space-Time A-Star**](https://www.davidsilver.uk/wp-content/uploads/2020/03/coop-path-AIWisdom.pdf), based on the famous [A-Star](https://en.wikipedia.org/wiki/A*_search_algorithm) algorithm. A proper explanation of the two algorithms is outside the scope of this tutorial, and interested readers are recommended to check out the links above to learn more.  
+
+The API in `path_finding.py` consists of the functions `space_time_astar`, `cleanup_reservations` and `clear_reservations`. `cleanup_reservations` is used to ensure that the reservation table does no grow too large, while `clear_reservations` is used to clear reservations for an agent in order to, say, modify its goal or recomptute its path. Thus, we shall focus our attention upon `space_time_astar`. This function takes a long list of parameters:  
+1. `agent_id`: The (integer) ID of the agent for which we must compute a path.
+2. `start`: The starting position for the agent.
+3. `target`: The target we wish to find a path to.
+4. `time`: The starting time (move number).
+5. `maze`: A proper representation of the map within which we must path-find. It is a 2D `numpy` array (with `dtype=np.integer`) of size `(width, height)` where `width` and `height` are the width and height of the map (respectively). Every entry in it is an integer that represents the maximum number of (player-owned) ships that can occupy that position at any given time. Thus, an entry of 0 represents an obstacle, while an entry larger than 1 represents a building that can hold multiple ships.
+6. `reserved`: A reservation table, used by the algorithm to (mostly) prevent ship collisions. It maps the time (move number) to a dictionary that itself maps positions to lists of agent IDs, which represents the list of agents occupying that position at that time.
+7. `depth`: The *depth* to which to make reservations (in the reservation table) for the path found.
+8. `pause`: The amount of time for which the agent will pause at it's target after getting there.
+
+The function then returns a path (a list of positions) starting at `start` and ending at `target` (if it finds one), and makes the necessary reservations in the reservation table. Additionally, `cleanup_reservations(reserved, time)` removes all reservations made for time `time`, while `clear_reservations(reserved, agent_id)` removes all reservations for the agent with ID `agent_id`.
+
+## Exception Handling and Performance Measuring
+
+We shift the actual agent code to a protected function `_move` and instead use `move` for handling any exceptions and logging the time taken per move for debugging purposes. This can be removed in your submission as it will have no effect as long as your agent functions correctly. The time taken will later be printed using the `close` function, again for debugging purposes.  
+
+## Core Agent Logic
+
+Similar to the [simpler agent](#a-very-simple-agent), we start by creating the `moves` dict and getting the player inventory. Next, we create an action for every single `Ship` (both `Miner`s and `Fighter`s) that we own. This is followed by checking if every one of these ships has a goal and assigning goals to those that do not. Next, we compute paths and moves for all the ships as needed. Finally, we add any auxillary actions, specifically the building of new `Miner`s any time we have fewer than 20, and return the list of all actions.
+
+### The Goals System
+
+We now return our attention to the list of variables we defined in the constructor, specifically:
+
+```py
+self.all_goals: set[vec2] = set()  # a set of all goals currently being targeted
+self.goals: dict[int, tuple[vec2, int]] = {}  # maps ship ids to (goal, pause)
+self.reached_goal: dict[int, int] = {}  # maps ship ids to the time they reached their goals
+self.next_reset: dict[int, int] = {}  # maps ship id to the time when their path needs to be re-computed
+self.reserved: dict[int, dict[vec2, list[int]]] = {}  # this is a reservation table for path finding purposes
+self.paths: dict[int, dict[int, vec2]] = {}  # maps ship ids to paths, where a path maps time to position
+```
+
+The first variable is a set of all positions that are currently the target of some ship. The second maps ship IDs to their goals, where a goal is a tuple consisting of a target position along with a integer indicating the number of turns the ship should pause for once it reaches its target in order to achieve its goal (for instance, mining requires 4 turns to complete). The third variable is a dictionary that is used to keep track of when any particular ship reached its goal, which is used to determine when a new goal must be allotted to it. The fifth variable is the reservation table used by the path-finding described above. The last variable maps ship's ID to the path that has been computed for the ship, which is cached for performance purposes (without it, the paths would have to be recomputed every turn, which is extremely inefficient).  
+
+These variables together are used for the goals system, which allots a unique goal to each ship owned by the player to try and make good use of all available ships. **It is strongly recommended that you replace this with a more sophisticated system, perhaps one that follows basic OOP principles.**
