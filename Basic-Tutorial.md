@@ -120,4 +120,18 @@ self.paths: dict[int, dict[int, vec2]] = {}  # maps ship ids to paths, where a p
 
 The first variable is a set of all positions that are currently the target of some ship. The second maps ship IDs to their goals, where a goal is a tuple consisting of a target position along with a integer indicating the number of turns the ship should pause for once it reaches its target in order to achieve its goal (for instance, mining requires 4 turns to complete). The third variable is a dictionary that is used to keep track of when any particular ship reached its goal, which is used to determine when a new goal must be allotted to it. The fifth variable is the reservation table used by the path-finding described above. The last variable maps ship's ID to the path that has been computed for the ship, which is cached for performance purposes (without it, the paths would have to be recomputed every turn, which is extremely inefficient).  
 
-These variables together are used for the goals system, which allots a unique goal to each ship owned by the player to try and make good use of all available ships. **It is strongly recommended that you replace this with a more sophisticated system, perhaps one that follows basic OOP principles.**
+These variables together are used for the goals system, which allots a unique goal to each ship owned by the player to try and make good use of all available ships. ***It is strongly recommended that you replace this with a more sophisticated system, perhaps one that follows basic OOP principles.***
+
+### Handling and Allotting Goals
+
+`handle_goal` is used to complete the goals (for instance, mining or depositing) after the ship has already reached its target. It first checks how long the ship has already been at the target for, and then either determines that the goal has been completed, or takes the necessary action.  
+
+`allot_goal` is used to allot a goal to any ship that currently lacks a goal - only `Miner`s are supported right now. Specifically, it either gives the `Miner` a mining goal (if it still has space in its cargo hold), or gives it a deposit goal to deposit mined resources at a base (if its cargo hold is full). `find_mining_goal` is used to find nearby unoccupied spots from where the `Miner` can mine resources.  
+
+### Computing Paths and Moves
+
+To compute paths, we must first pre-process the map to generate the maze used by the path-finding API, so we use `process_map`. Note that this ignores enemy ships, so additional work may be necessary to handle complications arising from the presence of enemy ships.  
+
+After this, we compute the paths for every ships that requires a new path to be compute. We keep track of the time at which a new path must be computed for every ship. Currently, we recompute paths for ships at least every `DEPTH/2` turns, where `DEPTH` is the depth of path-finding reservations. In addition, paths must be computed for any ships that have just been allotted a new goal. Once a path has been found, we cache the path for performance reasons so that we do not need to compute the path for that ship again until either a new goal is allotted or `DEPTH/2` turns are over. Finally, we compute the direction every ship needs to move to follow its computed path.  
+
+This is followed by some cleanup code that handles destroyed ships by destroying their goals, ensuring no paths are computed for them, and deleting their cached paths. At the end, we remove all reservations for the current move as they will not be used anymore.
